@@ -18,6 +18,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import React from 'react';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
   objectivesApi,
@@ -151,7 +152,9 @@ export const Objectives = () => {
   }, []);
 
   const onConnect: OnConnect = React.useCallback((params) => {
-    setEdges((edgesSnapshot) => addEdge({ ...params, id: crypto.randomUUID() }, edgesSnapshot));
+    const id = uuidv4();
+
+    setEdges((edgesSnapshot) => addEdge({ ...params, id }, edgesSnapshot));
 
     setDirty(true);
   }, []);
@@ -179,7 +182,7 @@ export const Objectives = () => {
   const handlePaneClick = (event: React.MouseEvent) => {
     if (isCreateMode) {
       const newNode: ObjectiveFlowNode = {
-        id: crypto.randomUUID(),
+        id: uuidv4(),
         position: screenToFlowPosition({ x: event.clientX, y: event.clientY }),
         data: { label: 'New node', completed: false },
         type: 'objective',
@@ -245,7 +248,7 @@ export const Objectives = () => {
           const relativeX = clipboardNode.position.x - groupCenterX;
           const relativeY = clipboardNode.position.y - groupCenterY;
 
-          const newId = crypto.randomUUID();
+          const newId = uuidv4();
 
           idNodesMap[clipboardNode.id] = newId;
 
@@ -263,7 +266,7 @@ export const Objectives = () => {
         const newEdges = clipboardGraph.edges.map((edge) => {
           return {
             ...edge,
-            id: crypto.randomUUID(),
+            id: uuidv4(),
             source: idNodesMap[edge.source],
             target: idNodesMap[edge.target],
           };
