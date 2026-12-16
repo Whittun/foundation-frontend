@@ -30,6 +30,10 @@
   box-shadow: 0 4px 10px rgb(52 28 5 / 18%);
 }
 
+.previewYear {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
 .yearControl {
   display: flex;
   align-items: center;
@@ -138,15 +142,18 @@
   color: var(--tracker-ink);
   font-weight: 650;
 
-  cursor: pointer;
   border: 1px solid transparent;
   border-radius: 3px 5px 3px 4px / 4px 3px 5px 3px;
 
   transition: 0.2s all;
 
-  &:hover {
-    background-color: color-mix(in srgb, var(--main-theme-color) 14%, transparent);
-    border-color: color-mix(in srgb, var(--tracker-edge) 24%, transparent);
+  .year:not(.previewYear) & {
+    cursor: pointer;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--main-theme-color) 14%, transparent);
+      border-color: color-mix(in srgb, var(--tracker-edge) 24%, transparent);
+    }
   }
 }
 
@@ -167,7 +174,7 @@
   background: var(--rating-1);
   border-color: color-mix(in srgb, var(--rating-1) 70%, var(--tracker-edge));
 
-  &:hover {
+  .year:not(.previewYear) &:hover {
     background-color: color-mix(in srgb, var(--rating-1) 90%, black);
   }
 }
@@ -176,7 +183,7 @@
   background: var(--rating-2);
   border-color: color-mix(in srgb, var(--rating-2) 70%, var(--tracker-edge));
 
-  &:hover {
+  .year:not(.previewYear) &:hover {
     background-color: color-mix(in srgb, var(--rating-2) 90%, black);
   }
 }
@@ -185,7 +192,7 @@
   background: var(--rating-3);
   border-color: color-mix(in srgb, var(--rating-3) 70%, var(--tracker-edge));
 
-  &:hover {
+  .year:not(.previewYear) &:hover {
     background-color: color-mix(in srgb, var(--rating-3) 90%, black);
   }
 }
@@ -194,7 +201,7 @@
   background: var(--rating-4);
   border-color: color-mix(in srgb, var(--rating-4) 70%, var(--tracker-edge));
 
-  &:hover {
+  .year:not(.previewYear) &:hover {
     background-color: color-mix(in srgb, var(--rating-4) 90%, black);
   }
 }
@@ -203,7 +210,7 @@
   background: var(--rating-5);
   border-color: color-mix(in srgb, var(--rating-5) 70%, var(--tracker-edge));
 
-  &:hover {
+  .year:not(.previewYear) &:hover {
     background-color: color-mix(in srgb, var(--rating-5) 90%, black);
   }
 }

@@ -15,7 +15,6 @@ export const AppRouter = () => {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={'Main Page!'} />
-          <Route path="/yearTracker" element={<YearTrackerPage />} />
           <Route path="/task-board" element={<TaskBoardPage />} />
           <Route path="/habits" element={<HabitsPage />}>
             <Route index element={<HabitsIndex />} />
@@ -25,6 +24,7 @@ export const AppRouter = () => {
         </Route>
       </Route>
 
+      <Route path="/yearTracker" element={<YearTrackerPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
     </Routes>

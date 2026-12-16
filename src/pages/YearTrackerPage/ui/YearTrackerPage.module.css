@@ -1,0 +1,25 @@
+.preview {
+  max-width: 1120px;
+  margin-inline: auto;
+  color: color-mix(in srgb, var(--main-theme-color) 38%, #20170e);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.header h1,
+.header p {
+  margin: 0;
+}
+
+.signIn {
+  color: inherit;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}

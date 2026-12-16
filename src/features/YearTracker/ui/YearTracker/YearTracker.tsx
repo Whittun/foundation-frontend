@@ -5,6 +5,7 @@ import {
 } from '@/features/YearTracker/api/dayRatingsApi';
 import { monthsNames, weekDays } from '@/features/YearTracker/lib/consts';
 import { getCalendarMonths } from '@/features/YearTracker/lib/getCalendarMonths';
+import { getPreviewYearRatings } from '@/features/YearTracker/lib/getPreviewYearRatings';
 import type { DayRating } from '@/features/YearTracker/model/types';
 import { clsx } from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -13,10 +14,17 @@ import { DayNoteModal } from '../DayNoteModal';
 import { DayPopover } from '../DayPopover/DayPopover';
 import s from './YearTracker.module.css';
 
-export const YearTracker = () => {
+export const YearTracker = ({ preview = false }: { preview?: boolean }) => {
   const [currentYear, setCurrentYear] = React.useState(new Date().getFullYear());
 
-  const { data, isLoading, isError } = useGetYearRatingsQuery(currentYear);
+  const {
+    data: savedRatings,
+    isLoading,
+    isError,
+  } = useGetYearRatingsQuery(currentYear, {
+    skip: preview,
+  });
+  const data = preview ? getPreviewYearRatings(currentYear) : savedRatings;
   const [setDayRating] = useSetDayRatingMutation();
   const [deleteDayRating] = useDeleteDayRatingMutation();
 
@@ -26,6 +34,8 @@ export const YearTracker = () => {
   const popoverRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    if (preview) return;
+
     const handleClick = (event: MouseEvent) => {
       const popoverRefCurrent = popoverRef.current;
       const eventTarget = event.target;
@@ -46,7 +56,7 @@ export const YearTracker = () => {
     document.addEventListener('click', handleClick);
 
     return () => document.removeEventListener('click', handleClick);
-  }, [activeDate]);
+  }, [activeDate, preview]);
 
   if (isError) {
     return <div>error!</div>;
@@ -111,22 +121,36 @@ export const YearTracker = () => {
   return (
     <React.Fragment>
       <div className={s.yearPicker}>
-        <button className={s.yearControl} onClick={() => handleCurrentYear('back')}>
+        <button
+          className={s.yearControl}
+          type="button"
+          aria-label="Previous year"
+          onClick={() => handleCurrentYear('back')}
+        >
           <ChevronLeft />
         </button>
         {currentYear}
-        <button className={s.yearControl} onClick={() => handleCurrentYear('next')}>
+        <button
+          className={s.yearControl}
+          type="button"
+          aria-label="Next year"
+          onClick={() => handleCurrentYear('next')}
+        >
           <ChevronRight />
         </button>
       </div>
-      <div className={s.year}>
+      <div className={clsx(s.year, preview && s.previewYear)}>
         {months.map((month, index) => {
           return (
             <div key={monthsNames[index]} className={s.month}>
               <h2 className={s.monthName}>{monthsNames[index]}</h2>
               <div className={s.weekDays}>
                 {weekDays.map((weekDay) => {
-                  return <div className={s.weekDay}>{weekDay}</div>;
+                  return (
+                    <div key={weekDay} className={s.weekDay}>
+                      {weekDay}
+                    </div>
+                  );
                 })}
               </div>
               <div className={s.daysGreed}>
@@ -140,19 +164,25 @@ export const YearTracker = () => {
                   }
 
                   const [, , day] = date.split('-');
+                  const rating = data[date];
 
                   return (
                     <div
                       key={date}
                       className={clsx(
                         s.day,
-                        data[date] !== null && s[`rating-${data[date]}`],
+                        rating !== null && s[`rating-${rating}`],
                         activeDate === date && s.activeDay,
                       )}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleActiveDate(date);
-                      }}
+                      title={preview && rating !== null ? `${date}: ${rating}/5` : undefined}
+                      onClick={
+                        preview
+                          ? undefined
+                          : (event) => {
+                              event.stopPropagation();
+                              toggleActiveDate(date);
+                            }
+                      }
                     >
                       {activeDate === date && (
                         <div ref={popoverRef} onClick={(event) => event.stopPropagation()}>
@@ -172,7 +202,9 @@ export const YearTracker = () => {
           );
         })}
       </div>
-      <DayNoteModal date={activeDate} isOpen={isNoteModalOpen} onClose={handleCloseNoteModal} />
+      {!preview && (
+        <DayNoteModal date={activeDate} isOpen={isNoteModalOpen} onClose={handleCloseNoteModal} />
+      )}
     </React.Fragment>
   );
 };

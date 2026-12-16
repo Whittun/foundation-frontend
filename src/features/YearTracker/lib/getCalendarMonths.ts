@@ -9,7 +9,7 @@ export const getCalendarMonths = (data: YearMap): Months => {
 
     const numIndexMonth = Number(month) - 1;
 
-    const weekIndex = (new Date(date).getDay() + 6) % 7;
+    const weekIndex = (new Date(date).getUTCDay() + 6) % 7;
 
     if (months[numIndexMonth].length === 0) {
       const monthOffset = Array.from({ length: weekIndex }).map(() => null);
